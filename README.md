@@ -165,6 +165,10 @@ python start.py
 
 That's it! Your Kortix platform will be running with Suna ready to assist you.
 
+### 🔧 Development Mode (Optional)
+
+For faster local development without authentication, see [DEVELOPMENT.md](./DEVELOPMENT.md) for instructions on bypassing auth.
+
 ## 🏠 Self-Hosting
 
 Just use "setup.py". Ty mate.

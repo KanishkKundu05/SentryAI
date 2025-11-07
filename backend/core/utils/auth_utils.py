@@ -105,6 +105,21 @@ async def _get_user_id_from_account_cached(account_id: str) -> Optional[str]:
         return None
 
 async def verify_and_get_user_id_from_jwt(request: Request) -> str:
+    # DEV MODE: Bypass authentication if DISABLE_AUTH_FOR_DEV is enabled
+    if config.DISABLE_AUTH_FOR_DEV:
+        dev_user_id = config.DEV_USER_ID or "dev-user-id"
+        structlog.get_logger().warning(
+            "🔓 DEV MODE: Authentication bypassed",
+            user_id=dev_user_id,
+            path=request.url.path
+        )
+        sentry.sentry.set_user({"id": dev_user_id})
+        structlog.contextvars.bind_contextvars(
+            user_id=dev_user_id,
+            auth_method="dev_bypass"
+        )
+        return dev_user_id
+    
     x_api_key = request.headers.get('x-api-key')
 
     if x_api_key:
@@ -199,6 +214,20 @@ async def get_user_id_from_stream_auth(
     request: Request,
     token: Optional[str] = None
 ) -> str:
+    # DEV MODE: Bypass authentication if DISABLE_AUTH_FOR_DEV is enabled
+    if config.DISABLE_AUTH_FOR_DEV:
+        dev_user_id = config.DEV_USER_ID or "dev-user-id"
+        structlog.get_logger().warning(
+            "🔓 DEV MODE: Stream authentication bypassed",
+            user_id=dev_user_id
+        )
+        sentry.sentry.set_user({"id": dev_user_id})
+        structlog.contextvars.bind_contextvars(
+            user_id=dev_user_id,
+            auth_method="dev_bypass"
+        )
+        return dev_user_id
+    
     try:
         try:
             return await verify_and_get_user_id_from_jwt(request)
@@ -240,6 +269,14 @@ async def get_user_id_from_stream_auth(
             )
 
 async def get_optional_user_id(request: Request) -> Optional[str]:
+    # DEV MODE: Return dev user if DISABLE_AUTH_FOR_DEV is enabled
+    if config.DISABLE_AUTH_FOR_DEV:
+        dev_user_id = config.DEV_USER_ID or "dev-user-id"
+        structlog.get_logger().warning("🔓 DEV MODE: Optional auth bypassed", user_id=dev_user_id)
+        sentry.sentry.set_user({"id": dev_user_id})
+        structlog.contextvars.bind_contextvars(user_id=dev_user_id)
+        return dev_user_id
+    
     auth_header = request.headers.get('Authorization')
     
     if not auth_header or not auth_header.startswith('Bearer '):

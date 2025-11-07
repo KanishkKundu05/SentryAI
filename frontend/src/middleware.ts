@@ -54,6 +54,13 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // DEV MODE: Bypass all authentication if DISABLE_AUTH_FOR_DEV is enabled
+  const disableAuthForDev = process.env.NEXT_PUBLIC_DISABLE_AUTH_FOR_DEV === 'true';
+  if (disableAuthForDev) {
+    console.log('🔓 DEV MODE: Authentication disabled for', pathname);
+    return NextResponse.next();
+  }
+
   // Everything else requires authentication
   let supabaseResponse = NextResponse.next({
     request,

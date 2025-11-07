@@ -31,6 +31,34 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const getInitialSession = async () => {
       try {
+        // DEV MODE: Create a mock user if auth is disabled
+        const disableAuthForDev = process.env.NEXT_PUBLIC_DISABLE_AUTH_FOR_DEV === 'true';
+        if (disableAuthForDev) {
+          const mockUser = {
+            id: process.env.NEXT_PUBLIC_DEV_USER_ID || 'dev-user-id',
+            email: 'dev@localhost.local',
+            aud: 'authenticated',
+            role: 'authenticated',
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          } as User;
+          
+          const mockSession = {
+            access_token: 'dev-mode-token',
+            refresh_token: 'dev-mode-refresh',
+            expires_in: 3600,
+            expires_at: Date.now() / 1000 + 3600,
+            token_type: 'bearer',
+            user: mockUser,
+          } as Session;
+          
+          console.log('🔓 DEV MODE: Using mock authentication', mockUser);
+          setSession(mockSession);
+          setUser(mockUser);
+          setIsLoading(false);
+          return;
+        }
+
         const {
           data: { session: currentSession },
         } = await supabase.auth.getSession();

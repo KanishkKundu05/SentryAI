@@ -320,6 +320,10 @@ class Configuration:
     SUPABASE_SERVICE_ROLE_KEY: str
     SUPABASE_JWT_SECRET: str
     
+    # Development mode configuration
+    DISABLE_AUTH_FOR_DEV: Optional[bool] = False
+    DEV_USER_ID: Optional[str] = None
+    
     # Redis configuration
     REDIS_HOST: Optional[str] = "localhost"
     REDIS_PORT: Optional[int] = 6379
